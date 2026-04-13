@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>x86_64 Flags — pushret.ru</title>
+  <meta name="description" content="Визуальный обозреватель RFLAGS: CF, ZF, SF, OF, PF, AF.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Unbounded:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f5f3ef; --bg2: #edeae4;
+      --border: rgba(0,0,0,0.08);
+      --text: #1a1a18; --text-muted: #888880; --text-dim: #b0aea6;
+      --blue: #185fa5; --blue-light: #e6f1fb; --blue-mid: #2474c0;
+      --green-mid: #639922;
+    }
+    html { background: var(--bg); color: var(--text); font-family: 'JetBrains Mono', monospace; font-size: 14px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+    body { min-height: 100vh; display: flex; flex-direction: column; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 2rem; }
+    header { border-bottom: 1px solid var(--border); background: var(--bg); padding: 1.25rem 0; position: sticky; top: 0; z-index: 10; }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; }
+    .logo { font-family: 'Unbounded', sans-serif; font-size: 15px; font-weight: 700; color: var(--text); text-decoration: none; }
+    .logo span { color: var(--green-mid); }
+    .back-link { font-size: 11px; color: var(--text-dim); text-decoration: none; letter-spacing: 0.1em; text-transform: uppercase; transition: color 0.15s; }
+    .back-link:hover { color: var(--text); }
+    main { flex: 1; display: flex; align-items: center; }
+    .soon-wrap { padding: 5rem 0; }
+    .tool-label { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--blue-mid); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 8px; }
+    .tool-label::before { content: ''; display: inline-block; width: 20px; height: 1px; background: var(--blue-mid); }
+    h1 { font-family: 'Unbounded', sans-serif; font-size: clamp(28px, 5vw, 52px); font-weight: 700; line-height: 1.08; letter-spacing: -0.03em; margin-bottom: 1.5rem; }
+    h1 em { font-style: normal; color: var(--blue-mid); }
+    .desc { font-size: 13px; color: var(--text-muted); max-width: 460px; line-height: 1.85; margin-bottom: 2.5rem; }
+    .badge-soon { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; padding: 8px 16px; border-radius: 6px; background: var(--blue-light); color: var(--blue); border: 1px solid rgba(24,95,165,0.15); }
+    .badge-soon .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--blue-mid); animation: pulse 2.5s ease-in-out infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+    @keyframes fadein { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .tool-label { animation: fadein 0.4s ease both; }
+    h1 { animation: fadein 0.4s 0.07s ease both; }
+    .desc { animation: fadein 0.4s 0.14s ease both; }
+    .badge-soon { animation: fadein 0.4s 0.21s ease both; }
+    footer { border-top: 1px solid var(--border); padding: 2rem 0; }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+    .footer-left { display: flex; align-items: center; gap: 10px; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green-mid); animation: pulse 2.5s ease-in-out infinite; }
+    .footer-domain { font-family: 'Unbounded', sans-serif; font-size: 13px; font-weight: 700; }
+    .footer-links { display: flex; gap: 2rem; list-style: none; }
+    .footer-links a { font-size: 12px; color: var(--text-dim); text-decoration: none; transition: color 0.15s; }
+    .footer-links a:hover { color: var(--text); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="header-inner">
+        <a href="/" class="logo">push<span>ret</span>.ru</a>
+        <a href="/" class="back-link">← главная</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="wrap">
+      <div class="soon-wrap">
+        <p class="tool-label">справочник</p>
+        <h1>x86_64<br><em>Flags</em></h1>
+        <p class="desc">Визуальный обозреватель RFLAGS: CF, ZF, SF, OF, PF, AF. Какие инструкции устанавливают и сбрасывают каждый флаг.</p>
+        <div class="badge-soon"><span class="dot"></span>coming soon</div>
+      </div>
+    </div>
+  </main>
+  <footer>
+    <div class="wrap">
+      <div class="footer-inner">
+        <div class="footer-left"><div class="status-dot"></div><span class="footer-domain">pushret.ru</span></div>
+        <ul class="footer-links">
+          <li><a href="https://github.com/pushret" target="_blank" rel="noopener">github</a></li>
+          <li><a href="mailto:hi@pushret.ru">написать</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>pushret.ru — инструменты x86</title>
+  <meta name="description" content="Интерактивные симуляторы и справочники по x86_64 — регистры, флаги, битовые операции.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Unbounded:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg:          #f5f3ef;
+      --bg2:         #edeae4;
+      --bg3:         #e4e1da;
+      --border:      rgba(0,0,0,0.08);
+      --border-md:   rgba(0,0,0,0.13);
+      --text:        #1a1a18;
+      --text-muted:  #888880;
+      --text-dim:    #b0aea6;
+
+      --green:       #3b6d11;
+      --green-light: #eaf3de;
+      --green-mid:   #639922;
+
+      --blue:        #185fa5;
+      --blue-light:  #e6f1fb;
+
+      --amber:       #854f0b;
+      --amber-light: #faeeda;
+
+      --purple:      #534ab7;
+      --purple-light:#eeedfe;
+    }
+
+    html {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 14px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body { min-height: 100vh; overflow-x: hidden; }
+
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    /* ── HEADER ── */
+    header {
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      padding: 1.25rem 0;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      font-family: 'Unbounded', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      text-decoration: none;
+      letter-spacing: -0.01em;
+    }
+
+    .logo span { color: var(--green-mid); }
+
+    .header-meta {
+      font-size: 11px;
+      color: var(--text-dim);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      padding: 5rem 0 4rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-label {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--green-mid);
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-label::before {
+      content: '';
+      display: inline-block;
+      width: 20px;
+      height: 1px;
+      background: var(--green-mid);
+    }
+
+    h1 {
+      font-family: 'Unbounded', sans-serif;
+      font-size: clamp(32px, 5.5vw, 60px);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      margin-bottom: 1.75rem;
+    }
+
+    h1 em {
+      font-style: normal;
+      color: var(--green-mid);
+    }
+
+    .hero-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      max-width: 500px;
+      line-height: 1.85;
+    }
+
+    .hero-desc code {
+      color: var(--text);
+      background: var(--bg3);
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-family: inherit;
+      border: 1px solid var(--border);
+    }
+
+    /* ── TOOLS ── */
+    .tools-section { padding: 3rem 0; }
+
+    .section-label {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 1.5rem;
+    }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border-md);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    @media (max-width: 580px) {
+      .tools-grid { grid-template-columns: 1fr; }
+      h1 { font-size: 32px; }
+    }
+
+    .tool-card {
+      background: var(--bg);
+      padding: 2rem;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: background 0.18s;
+      position: relative;
+    }
+
+    .tool-card:hover { background: var(--bg2); }
+    .tool-card:hover .tool-arrow { opacity: 1; transform: translate(2px, -2px); }
+
+    .tool-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+
+    .tool-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+    }
+
+    .tool-icon.c-green  { background: var(--green-light); }
+    .tool-icon.c-blue   { background: var(--blue-light); }
+    .tool-icon.c-amber  { background: var(--amber-light); }
+    .tool-icon.c-purple { background: var(--purple-light); }
+
+    .tool-arrow {
+      opacity: 0;
+      transition: opacity 0.18s, transform 0.18s;
+      color: var(--text-dim);
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    .tool-badge {
+      display: inline-block;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+
+    .badge-green  { background: var(--green-light);  color: var(--green); }
+    .badge-blue   { background: var(--blue-light);   color: var(--blue); }
+    .badge-amber  { background: var(--amber-light);  color: var(--amber); }
+    .badge-purple { background: var(--purple-light); color: var(--purple); }
+
+    .tool-name {
+      font-family: 'Unbounded', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .tool-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.8;
+      flex: 1;
+    }
+
+    .tool-url {
+      font-size: 11px;
+      color: var(--text-dim);
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      margin-top: 4px;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 0 3rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .footer-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green-mid);
+      animation: pulse 2.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.25; }
+    }
+
+    .footer-domain {
+      font-family: 'Unbounded', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .footer-links a {
+      font-size: 12px;
+      color: var(--text-dim);
+      text-decoration: none;
+      letter-spacing: 0.05em;
+      transition: color 0.15s;
+    }
+
+    .footer-links a:hover { color: var(--text); }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadein {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-label { animation: fadein 0.45s ease both; }
+    h1          { animation: fadein 0.45s 0.07s ease both; }
+    .hero-desc  { animation: fadein 0.45s 0.14s ease both; }
+    .tool-card:nth-child(1) { animation: fadein 0.45s 0.20s ease both; }
+    .tool-card:nth-child(2) { animation: fadein 0.45s 0.26s ease both; }
+    .tool-card:nth-child(3) { animation: fadein 0.45s 0.32s ease both; }
+    .tool-card:nth-child(4) { animation: fadein 0.45s 0.38s ease both; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="wrap">
+      <div class="header-inner">
+        <a href="/" class="logo">push<span>ret</span>.ru</a>
+        <span class="header-meta">инструменты x86_64</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <p class="hero-label">открытый исходник</p>
+        <h1>Инструменты<br>для <em>низкого</em><br>уровня</h1>
+        <p class="hero-desc">
+          Интерактивные симуляторы и справочники по <code>x86_64</code> —
+          регистры, флаги <code>RFLAGS</code>, битовые операции
+          и механика отладчика.
+        </p>
+      </div>
+    </section>
+
+    <section class="tools-section">
+      <div class="wrap">
+        <p class="section-label">/ инструменты</p>
+        <div class="tools-grid">
+
+          <a class="tool-card" href="/gdb-simulator/">
+            <div class="tool-head">
+              <div class="tool-icon c-green">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                  <rect x="2" y="3" width="16" height="11" rx="2" stroke="#3b6d11" stroke-width="1.4" fill="none"/>
+                  <path d="M5 8.5h10M5 11.5h6" stroke="#3b6d11" stroke-width="1.2" stroke-linecap="round"/>
+                  <circle cx="15" cy="17" r="2.2" fill="#3b6d11"/>
+                  <path d="M10 14v3" stroke="#3b6d11" stroke-width="1.2"/>
+                </svg>
+              </div>
+              <span class="tool-arrow">↗</span>
+            </div>
+            <span class="tool-badge badge-green">интерактив</span>
+            <p class="tool-name">GDB Simulator</p>
+            <p class="tool-desc">Пошаговое выполнение инструкций x86_64, просмотр регистров и памяти. Учим команды GDB с визуальной обратной связью.</p>
+            <p class="tool-url">pushret.ru/gdb-simulator/</p>
+          </a>
+
+          <a class="tool-card" href="/x86_64-flags/">
+            <div class="tool-head">
+              <div class="tool-icon c-blue">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                  <path d="M4 2v16" stroke="#185fa5" stroke-width="1.4" stroke-linecap="round"/>
+                  <path d="M4 5l12 0-3.5 3.5 3.5 3.5H4" fill="rgba(24,95,165,0.12)" stroke="#185fa5" stroke-width="1.2" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <span class="tool-arrow">↗</span>
+            </div>
+            <span class="tool-badge badge-blue">справочник</span>
+            <p class="tool-name">x86_64 Flags</p>
+            <p class="tool-desc">Визуальный обозреватель RFLAGS: CF, ZF, SF, OF, PF, AF. Какие инструкции устанавливают и сбрасывают каждый флаг.</p>
+            <p class="tool-url">pushret.ru/x86_64-flags/</p>
+          </a>
+
+          <a class="tool-card" href="/bitwise-trainer/">
+            <div class="tool-head">
+              <div class="tool-icon c-amber">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                  <rect x="2" y="8" width="6" height="4" rx="1" fill="rgba(133,79,11,0.12)" stroke="#854f0b" stroke-width="1.2"/>
+                  <rect x="12" y="8" width="6" height="4" rx="1" fill="rgba(133,79,11,0.12)" stroke="#854f0b" stroke-width="1.2"/>
+                  <path d="M8 10h4" stroke="#854f0b" stroke-width="1.5" stroke-linecap="round"/>
+                  <path d="M3 6v2M7 6v2M13 6v2M17 6v2" stroke="#854f0b" stroke-width="1.1" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <span class="tool-arrow">↗</span>
+            </div>
+            <span class="tool-badge badge-amber">тренажёр</span>
+            <p class="tool-name">Bitwise Trainer</p>
+            <p class="tool-desc">Тренируем AND, OR, XOR, NOT, SHL, SHR с мгновенной проверкой. Двоичное и шестнадцатеричное представление рядом.</p>
+            <p class="tool-url">pushret.ru/bitwise-trainer/</p>
+          </a>
+
+          <a class="tool-card" href="/register-explorer/">
+            <div class="tool-head">
+              <div class="tool-icon c-purple">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                  <rect x="2" y="4"  width="16" height="3.5" rx="1" fill="rgba(83,74,183,0.12)" stroke="#534ab7" stroke-width="1.2"/>
+                  <rect x="2" y="9.5" width="11" height="3.5" rx="1" fill="rgba(83,74,183,0.08)" stroke="#534ab7" stroke-width="1.2"/>
+                  <rect x="2" y="15" width="6"  height="2.5" rx="1" fill="rgba(83,74,183,0.06)" stroke="#534ab7" stroke-width="1.2"/>
+                </svg>
+              </div>
+              <span class="tool-arrow">↗</span>
+            </div>
+            <span class="tool-badge badge-purple">справочник</span>
+            <p class="tool-name">Register Explorer</p>
+            <p class="tool-desc">Иерархия RAX→EAX→AX→AH/AL визуально. Соглашения об именовании, System V ABI, volatile и preserved регистры.</p>
+            <p class="tool-url">pushret.ru/register-explorer/</p>
+          </a>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="footer-inner">
+        <div class="footer-left">
+          <div class="status-dot"></div>
+          <span class="footer-domain">pushret.ru</span>
+        </div>
+        <ul class="footer-links">
+          <li><a href="https://github.com/pushret" target="_blank" rel="noopener">github</a></li>
+          <li><a href="/cdn-cgi/l/email-protection#e28a8ba29297918a908796cc9097">написать</a></li>
+        </ul>
+      </div>
+    
